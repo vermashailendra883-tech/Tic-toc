@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Advanced</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    text-align:center;
+    width:100%;
+    max-width:500px;
+}
+
+button{
+    padding:12px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#6366f1;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#4f46e5;
+}
+
+#gameBoard{
+    display:none;
+    margin-top:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap:4px;
+}
+
+.cell{
+    width:100%;
+    aspect-ratio:1;
+    background:#1e293b;
+    border-radius:6px;
+    font-size:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+}
+
+.cell:hover{
+    background:#334155;
+}
+
+.player{
+    color:#22d3ee;
+}
+
+.computer{
+    color:#f97316;
+}
+
+.status{
+    margin-top:15px;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="home">
+        <h1>🎮 Tic Tac Toe</h1>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div id="gameBoard">
+        <h2>O vs X</h2>
+        <div class="grid" id="grid"></div>
+        <div class="status" id="status"></div>
+    </div>
+
+</div>
+
+<script>
+const size = 10;
+let board = [];
+let gameActive = true;
+
+function startGame(){
+    document.getElementById("home").style.display="none";
+    document.getElementById("gameBoard").style.display="block";
+    createBoard();
+}
+
+function createBoard(){
+    const grid = document.getElementById("grid");
+    grid.innerHTML="";
+    board=[];
+    gameActive=true;
+    document.getElementById("status").innerText="Your Turn (O)";
+
+    for(let r=0;r<size;r++){
+        board[r]=[];
+        for(let c=0;c<size;c++){
+            board[r][c]="";
+            const cell=document.createElement("div");
+            cell.classList.add("cell");
+            cell.dataset.row=r;
+            cell.dataset.col=c;
+            cell.addEventListener("click", playerMove);
+            grid.appendChild(cell);
+        }
+    }
+}
+
+function playerMove(e){
+    if(!gameActive) return;
+
+    const row=e.target.dataset.row;
+    const col=e.target.dataset.col;
+
+    if(board[row][col]!="") return;
+
+    board[row][col]="O";
+    e.target.innerText="O";
+    e.target.classList.add("player");
+
+    if(checkWin("O")){
+        endGame("You Win 🎉");
+        return;
+    }
+
+    computerMove();
+}
+
+function computerMove(){
+    if(!gameActive) return;
+
+    let empty=[];
+    for(let r=0;r<size;r++){
+        for(let c=0;c<size;c++){
+            if(board[r][c]==""){
+                empty.push({r,c});
+            }
+        }
+    }
+
+    if(empty.length==0){
+        endGame("Draw 🤝");
+        return;
+    }
+
+    let move=empty[Math.floor(Math.random()*empty.length)];
+    board[move.r][move.c]="X";
+
+    const cells=document.querySelectorAll(".cell");
+    cells.forEach(cell=>{
+        if(cell.dataset.row==move.r && cell.dataset.col==move.c){
+            cell.innerText="X";
+            cell.classList.add("computer");
+        }
+    });
+
+    if(checkWin("X")){
+        endGame("Computer Wins 🤖");
+        return;
+    }
+
+    document.getElementById("status").innerText="Your Turn (O)";
+}
+
+function checkWin(player){
+    for(let r=0;r<size;r++){
+        for(let c=0;c<size;c++){
+
+            if(
+                checkDirection(r,c,1,0,player) || // vertical
+                checkDirection(r,c,0,1,player) || // horizontal
+                checkDirection(r,c,1,1,player) || // diagonal
+                checkDirection(r,c,1,-1,player)   // reverse diagonal
+            ){
+                return true;
+            }
+
+        }
+    }
+    return false;
+}
+
+function checkDirection(r,c,dr,dc,player){
+    let count=0;
+    for(let i=0;i<5;i++){
+        let nr=r+i*dr;
+        let nc=c+i*dc;
+        if(nr>=0 && nr<size && nc>=0 && nc<size && board[nr][nc]==player){
+            count++;
+        }
+    }
+    return count==5;
+}
+
+function endGame(message){
+    gameActive=false;
+    document.getElementById("status").innerText=message;
+}
+</script>
+
+</body>
+</html>
